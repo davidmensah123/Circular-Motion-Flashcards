@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circular Motion Flashcards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* Custom scrollbar for the scrollable card backs */
+        .card-back::-webkit-scrollbar {
+            width: 4px;
+        }
+        .card-back::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .card-back::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans text-slate-900">
+
+    <div class="max-w-2xl w-full">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <p class="text-rose-500 font-bold tracking-widest uppercase text-sm">
+                Unit 4: Circular Motion
+            </p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 h-2 rounded-full mb-8 overflow-hidden">
+            <div id="progress-bar" class="bg-rose-600 h-full transition-all duration-500 ease-out" style="width: 5%"></div>
+        </div>
+
+        <!-- Card Section -->
+        <div class="relative h-96 perspective-1000 group">
+            <div id="flashcard-inner" class="relative w-full h-full transform-style-3d cursor-pointer">
+                
+                <!-- Front of Card -->
+                <div class="absolute w-full h-full backface-hidden bg-white rounded-3xl shadow-xl border border-slate-200 flex flex-col items-center justify-center p-8 text-center">
+                    <div id="card-icon-front" class="absolute top-6 left-6 text-rose-100">
+                        <!-- Icon injected by JS -->
+                    </div>
+                    <span id="card-category" class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-full mb-4 uppercase tracking-wider">
+                        Rotational Kinematics
+                    </span>
+                    <h2 id="card-question" class="text-2xl md:text-3xl font-semibold leading-tight text-slate-800 px-4">
+                        Loading...
+                    </h2>
+                    <p class="absolute bottom-6 text-slate-400 text-sm font-medium">
+                        Tap to reveal answer
+                    </p>
+                </div>
+
+                <!-- Back of Card -->
+                <div class="absolute w-full h-full backface-hidden bg-rose-600 text-white rounded-3xl shadow-xl flex flex-col items-center justify-center p-8 text-center rotate-y-180 overflow-hidden">
+                    <div id="card-answer-container" class="card-back w-full max-w-md overflow-y-auto max-h-full py-4 px-2">
+                        <p id="card-answer" class="text-lg md:text-xl whitespace-pre-wrap leading-relaxed">
+                            Loading...
+                        </p>
+                    </div>
+                    <p class="absolute bottom-6 text-rose-200 text-sm font-medium">
+                        Tap to flip back
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-between mt-10">
+            <button id="prev-btn" class="p-4 bg-white rounded-full shadow-md hover:shadow-lg hover:bg-slate-50 transition-all text-slate-600 active:scale-95" aria-label="Previous card">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+
+            <div class="flex flex-col items-center">
+                <span id="counter" class="text-slate-500 font-mono text-lg">
+                    1 / 20
+                </span>
+                <button id="restart-btn" class="mt-2 text-xs flex items-center gap-1 text-rose-600 hover:text-rose-800 font-semibold uppercase tracking-tighter">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    RESTART
+                </button>
+            </div>
+
+            <button id="next-btn" class="p-4 bg-rose-600 rounded-full shadow-md hover:shadow-lg hover:bg-rose-700 transition-all text-white active:scale-95" aria-label="Next card">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+        <!-- Footer Info Grid -->
+        <div class="mt-12 grid grid-cols-2 gap-4 text-center text-xs text-slate-400 uppercase tracking-widest font-bold">
+            <div class="p-3 border border-slate-200 rounded-xl">CENTRIPETAL DYNAMICS</div>
+            <div class="p-3 border border-slate-200 rounded-xl">BANKING & GRAVITRON</div>
+            <div class="p-3 border border-slate-200 rounded-xl">VERTICAL CIRCLES</div>
+            <div class="p-3 border border-slate-200 rounded-xl">ANGULAR KINEMATICS</div>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                category: "Angular Kinematics",
+                question: "Define the Radian and state its conversion to degrees.",
+                answer: "The angle subtended at the center of a circle by an arc length equal in length to the radius of the circle.\n\n360 degrees = 2π radians\n1 radian ≈ 57.3 degrees",
+                icon: 'rotate'
+            },
+            {
+                category: "Angular Kinematics",
+                question: "Define Angular Displacement (θ) and its equation.",
+                answer: "The angle in radians through which a point or line has been rotated about a specified axis.\n\nθ = s / r\n\nWhere:\ns = arc length\nr = radius of curvature",
+                icon: 'rotate'
+            },
+            {
+                category: "Angular Kinematics",
+                question: "Define Angular Velocity (ω) and state its standard formula.",
+                answer: "The rate of change of angular displacement with respect to time.\n\nω = Δθ / Δt = 2π / T = 2πf\n\nUnits: rad s⁻¹",
+                icon: 'rotate'
+            },
+            {
+                category: "Angular Kinematics",
+                question: "Derive the relationship between Linear Speed (v) and Angular Velocity (ω).",
+                answer: "Since speed v = distance / time:\nFor one complete revolution:\nv = (2πr) / T\n\nBecause angular velocity ω = 2π / T:\nv = ωr",
+                icon: 'rotate'
+            },
+            {
+                category: "Centripetal Acceleration",
+                question: "Explain why an object moving in a circle at a constant speed is still accelerating.",
+                answer: "Acceleration is the rate of change of velocity. Velocity is a vector (magnitude and direction).\n\nEven if speed (magnitude) is constant, the direction of travel is continuously changing, meaning the object is constantly accelerating.",
+                icon: 'vector'
+            },
+            {
+                category: "Centripetal Acceleration",
+                question: "State the equations for Centripetal Acceleration (a_c) and its direction.",
+                answer: "It is always directed perpendicular to the velocity, towards the center of the circular path.\n\na_c = v² / r = ω²r",
+                icon: 'vector'
+            },
+            {
+                category: "Centripetal Force",
+                question: "Define Centripetal Force (F_c) and state its equations.",
+                answer: "The resultant force acting on an body in uniform circular motion, directed towards the center of curvature.\n\nF_c = mv² / r = mω²r\n\nIt is NOT a new physical force; it is provided by friction, tension, gravity, etc.",
+                icon: 'vector'
+            },
+            {
+                category: "Whirling Mass",
+                question: "For a mass whirled on a horizontal, frictionless surface, what provides the Centripetal Force?",
+                answer: "The tension (T) in the string acts radially inwards and provides 100% of the centripetal force.\n\nT = mv² / r = mω²r",
+                icon: 'vector'
+            },
+            {
+                category: "Whirling Mass",
+                question: "Describe the forces acting on a Conical Pendulum.",
+                answer: "A mass rotating horizontally on a string of angle θ to the vertical:\n\n1. Vertical: Tension component balances weight:\nT cos(θ) = mg\n2. Horizontal: Tension component provides centripetal force:\nT sin(θ) = mω²r",
+                icon: 'vector'
+            },
+            {
+                category: "Banking",
+                question: "Explain the purpose of banking on curves.",
+                answer: "By tilting (banking) a track at an angle θ, a component of the Normal Contact Force acts horizontally towards the center.\n\nThis provides the necessary centripetal force, allowing vehicles to corner at high speeds without relying on friction.",
+                icon: 'banking'
+            },
+            {
+                category: "Banking",
+                question: "Derive the ideal speed for a car on a banked curve (no friction).",
+                answer: "Resolving forces:\nVertical: N cos(θ) = mg\nHorizontal: N sin(θ) = mv² / r\n\nDividing the equations:\ntan(θ) = v² / rg\n\nIdeal Speed: v = √(rg tan(θ))",
+                icon: 'banking'
+            },
+            {
+                category: "Motion in Vertical Circle",
+                question: "Explain how tension/normal force changes in a vertical loop.",
+                answer: "Gravity constantly alters the radial net force component. At any angle θ relative to the bottom position:\n\nT - mg cos(θ) = mv² / r\n\nTherefore, the required support force varies continuously throughout the circle.",
+                icon: 'vertical'
+            },
+            {
+                category: "Motion in Vertical Circle",
+                question: "Analyze the forces at the TOP of a vertical circle.",
+                answer: "At the top of the loop, both tension (T) and weight (mg) point downwards toward the center:\n\nT_top + mg = mv² / r\nT_top = (mv² / r) - mg\n\nThis is where tension or normal contact force is at its minimum.",
+                icon: 'vertical'
+            },
+            {
+                category: "Motion in Vertical Circle",
+                question: "Define Critical Velocity (v_crit) at the top of a vertical loop.",
+                answer: "The minimum speed required to complete a vertical loop without falling or the string going slack (T = 0):\n\n0 + mg = m(v_crit)² / r\nv_crit = √(gr)",
+                icon: 'vertical'
+            },
+            {
+                category: "Motion in Vertical Circle",
+                question: "Analyze the forces at the BOTTOM of a vertical circle.",
+                answer: "At the bottom, tension (T) points upwards (towards center) and weight (mg) points downwards:\n\nT_bottom - mg = mv² / r\nT_bottom = (mv² / r) + mg\n\nThis is where tension or normal force is at its maximum. Passengers feel heaviest here.",
+                icon: 'vertical'
+            },
+            {
+                category: "Gravitron",
+                question: "What provides the Centripetal Force in a Gravitron/Rotor ride?",
+                answer: "The Normal Contact Force (N) from the spinning wall pushing horizontally inward against the rider's back:\n\nN = mω²r",
+                icon: 'gravitron'
+            },
+            {
+                category: "Gravitron",
+                question: "Derive the minimum angular velocity (ω_min) for a Gravitron rider to not slip down.",
+                answer: "To stay pinned, upward friction (F = μN) must balance weight (mg):\n\nμN = mg  =>  μ(mω²r) = mg\n\nSolving for ω:\nω_min = √(g / (μr))\n(Independent of passenger mass!)",
+                icon: 'gravitron'
+            },
+            {
+                category: "Bridges & Dips",
+                question: "Analyze the forces acting on a car crossing a Humpbacked Bridge.",
+                answer: "At the crest of curvature r, weight mg acts downwards and normal force R acts upwards:\n\nmg - R = mv² / r\nR = mg - (mv² / r)\n\nThe normal force is reduced. If v = √(gr), R becomes 0, and the car loses contact with the road.",
+                icon: 'vertical'
+            },
+            {
+                category: "Bridges & Dips",
+                question: "Analyze the forces acting on a car going through a Dip (Valley).",
+                answer: "At the bottom of the dip of radius r, normal force R acts upwards and weight mg acts downwards:\n\nR - mg = mv² / r\nR = mg + (mv² / r)\n\nThe normal force is increased. The car suspension is compressed, and the driver feels heavier.",
+                icon: 'vertical'
+            },
+            {
+                category: "Centripetal Dynamics",
+                question: "Explain Centrifugal Force vs. Centripetal Force.",
+                answer: "Centripetal Force is a real force (gravity, tension, friction) pulling an object inward.\n\n'Centrifugal Force' is an apparent, fictitious outward force experienced only in a rotating, non-inertial frame of reference due to the object's inertia.",
+                icon: 'vector'
+            }
+        ];
+
+        const icons = {
+            rotate: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>',
+            vector: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 12-4-4M12 12v6M12 12h-6"/></svg>',
+            banking: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18L18 5Z"/><path d="M12 12h4"/></svg>',
+            vertical: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="6" ry="10"/><path d="M12 2v20"/></svg>',
+            gravitron: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20M5 18l2-8h10l2 8M8 10l1-5h6l1 5"/></svg>'
+        };
+
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        const innerCard = document.getElementById('flashcard-inner');
+        const questionEl = document.getElementById('card-question');
+        const answerEl = document.getElementById('card-answer');
+        const categoryEl = document.getElementById('card-category');
+        const iconContainer = document.getElementById('card-icon-front');
+        const progressBar = document.getElementById('progress-bar');
+        const counterEl = document.getElementById('counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function updateUI() {
+            const card = flashcards[currentIndex];
+            
+            if (isFlipped) {
+                innerCard.classList.remove('rotate-y-180');
+                isFlipped = false;
+                setTimeout(() => setCardContent(card), 200);
+            } else {
+                setCardContent(card);
+            }
+
+            const progressPercent = ((currentIndex + 1) / flashcards.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            counterEl.textContent = `${currentIndex + 1} / ${flashcards.length}`;
+        }
+
+        function setCardContent(card) {
+            questionEl.textContent = card.question;
+            answerEl.textContent = card.answer;
+            categoryEl.textContent = card.category;
+            iconContainer.innerHTML = icons[card.icon] || icons.rotate;
+        }
+
+        innerCard.addEventListener('click', () => {
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                innerCard.classList.add('rotate-y-180');
+            } else {
+                innerCard.classList.remove('rotate-y-180');
+            }
+        });
+
+        nextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentIndex = (currentIndex + 1) % flashcards.length;
+            updateUI();
+        });
+
+        prevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+            updateUI();
+        });
+
+        restartBtn.addEventListener('click', () => {
+            currentIndex = 0;
+            updateUI();
+        });
+
+        // Initialize UI
+        updateUI();
+    </script>
+</body>
+</html>
